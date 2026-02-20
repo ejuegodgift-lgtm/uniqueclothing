@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel · Unique Luxury Products</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f0d0b;
+      --panel: #1a1614;
+      --card: #221e1a;
+      --border: rgba(184,147,106,0.2);
+      --gold: #b8936a;
+      --gold-l: #d4b896;
+      --text: #c9b99a;
+      --dim: #7a6a58;
+      --red: #8a3028;
+      --green: #2a5a38;
+      --green-l: #4a9a68;
+      --warn: #7a5820;
+      --warn-l: #c8921a;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      width: 220px; min-height: 100vh;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; height: 100vh;
+      z-index: 100;
+      transition: transform 0.3s;
+    }
+    .sidebar-logo {
+      padding: 1.5rem 1.2rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem; letter-spacing: 0.2em;
+      color: var(--gold-l); text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-logo span { display: block; font-size: 0.55rem; letter-spacing: 0.3em; color: var(--dim); margin-top: 0.2rem; }
+    .nav-item {
+      display: flex; align-items: center; gap: 0.7rem;
+      padding: 0.8rem 1.2rem;
+      color: var(--dim); text-decoration: none;
+      font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+      transition: all 0.2s; cursor: pointer; border: none;
+      background: none; width: 100%; text-align: left;
+      border-left: 2px solid transparent;
+    }
+    .nav-item:hover { color: var(--gold-l); background: rgba(184,147,106,0.06); }
+    .nav-item.active { color: var(--gold-l); border-left-color: var(--gold); background: rgba(184,147,106,0.08); }
+    .nav-item .icon { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-bottom { margin-top: auto; padding: 1.2rem; border-top: 1px solid var(--border); }
+    .back-btn {
+      display: block; text-align: center; color: var(--dim);
+      text-decoration: none; font-size: 0.65rem; letter-spacing: 0.15em;
+      text-transform: uppercase; padding: 0.5rem;
+      transition: color 0.2s;
+    }
+    .back-btn:hover { color: var(--gold-l); }
+
+    /* ── MAIN CONTENT ── */
+    #main {
+      margin-left: 220px;
+      flex: 1; padding: 2rem;
+      min-height: 100vh;
+    }
+    .page { display: none; }
+    .page.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ── TOP BAR ── */
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+    }
+    .page-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem; font-style: italic;
+      font-weight: 300; color: #e8d8c0;
+    }
+    .page-sub { font-size: 0.65rem; letter-spacing: 0.15em; color: var(--dim); text-transform: uppercase; }
+
+    /* ── STATS CARDS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1rem; margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.2rem;
+      transition: border-color 0.2s;
+    }
+    .stat-card:hover { border-color: var(--gold); }
+    .stat-label { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); margin-bottom: 0.5rem; }
+    .stat-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem; font-weight: 600; color: var(--gold-l);
+    }
+    .stat-change { font-size: 0.65rem; color: var(--green-l); margin-top: 0.2rem; }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .section-title { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: #e8d8c0; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      font-family: 'Jost', sans-serif; font-size: 0.65rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.5rem 1.1rem; cursor: pointer;
+      border: none; transition: all 0.2s;
+    }
+    .btn-gold { background: var(--gold); color: #1a1410; }
+    .btn-gold:hover { background: var(--gold-l); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold-l); }
+    .btn-red { background: var(--red); color: #f5c8b8; }
+    .btn-red:hover { background: #a03830; }
+    .btn-green { background: var(--green); color: #a0e8b0; }
+    .btn-green:hover { background: #3a7a50; }
+    .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.6rem; }
+
+    /* ── TABLE ── */
+    .table-wrap { background: var(--card); border: 1px solid var(--border); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--dim); padding: 0.8rem 1rem; text-align: left;
+      border-bottom: 1px solid var(--border); font-weight: 400;
+    }
+    td {
+      padding: 0.75rem 1rem; font-size: 0.78rem;
+      border-bottom: 1px solid rgba(184,147,106,0.08);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(184,147,106,0.04); }
+    .product-thumb {
+      width: 44px; height: 56px; object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    /* ── STATUS BADGES ── */
+    .status {
+      font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.2rem 0.6rem; border-radius: 1px;
+    }
+    .status-confirmed { background: rgba(42,90,56,0.4); color: var(--green-l); border: 1px solid var(--green); }
+    .status-pending { background: rgba(122,88,32,0.4); color: var(--warn-l); border: 1px solid var(--warn); }
+    .status-shipped { background: rgba(26,58,138,0.4); color: #7aabf8; border: 1px solid #1a4a8a; }
+    .status-cancelled { background: rgba(138,48,40,0.4); color: #f5c8b8; border: 1px solid var(--red); }
+    .status-available { background: rgba(42,90,56,0.4); color: var(--green-l); border: 1px solid var(--green); }
+    .status-out { background: rgba(138,48,40,0.4); color: #f5c8b8; border: 1px solid var(--red); }
+
+    /* ── FORM / MODAL ── */
+    #modal-overlay {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,0.7);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    }
+    #modal-overlay.open { opacity: 1; pointer-events: all; }
+    #modal-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      width: min(520px, 95vw);
+      padding: 2rem; position: relative;
+      max-height: 90vh; overflow-y: auto;
+      transform: scale(0.95); transition: transform 0.3s;
+    }
+    #modal-overlay.open #modal-box { transform: scale(1); }
+    #modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-style: italic; margin-bottom: 1.2rem; color: #e8d8c0; }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin-bottom: 0.3rem; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 0.6rem 0.8rem;
+      background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); font-family: 'Jost', sans-serif; font-size: 0.82rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); }
+    .field select option { background: var(--panel); }
+    .field textarea { resize: vertical; min-height: 80px; }
+    .form-half { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .modal-actions { display: flex; gap: 0.7rem; margin-top: 1.2rem; justify-content: flex-end; }
+    .modal-close-btn {
+      position: absolute; top: 0.8rem; right: 0.8rem;
+      background: none; border: none; color: var(--dim);
+      font-size: 1.2rem; cursor: pointer;
+    }
+
+    /* ── SEARCH BAR ── */
+    .search-bar {
+      display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem;
+    }
+    .search-bar input {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 0.5rem 0.8rem; color: var(--text); font-size: 0.78rem;
+      font-family: 'Jost', sans-serif; outline: none; flex: 1;
+      transition: border-color 0.2s;
+    }
+    .search-bar input:focus { border-color: var(--gold); }
+
+    /* ── TOAST ── */
+    #admin-toast {
+      position: fixed; bottom: 1.5rem; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--gold); color: var(--bg);
+      padding: 0.6rem 1.4rem; font-size: 0.7rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      z-index: 9999; transition: transform 0.3s ease;
+    }
+    #admin-toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── AUTH GATE ── */
+    #auth-gate {
+      position: fixed; inset: 0; z-index: 1000;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #auth-gate.hidden { display: none; }
+    .login-card {
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 2.5rem 2rem; width: min(380px, 92vw);
+    }
+    .login-card h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem; font-style: italic; color: var(--gold-l);
+      margin-bottom: 0.3rem;
+    }
+    .login-card .sub { font-size: 0.65rem; color: var(--dim); letter-spacing: 0.1em; margin-bottom: 1.5rem; }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      #sidebar { transform: translateX(-100%); }
+      #sidebar.mobile-open { transform: translateX(0); }
+      #main { margin-left: 0; }
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════ ADMIN AUTH GATE ════════ -->
+<div id="auth-gate">
+  <div class="login-card">
+    <h1>Admin Access</h1>
+    <p class="sub">Unique Luxury Products · Management Console</p>
+    <div class="field"><label>Admin Username</label><input type="text" id="admin-user" placeholder="admin"/></div>
+    <div class="field"><label>Admin Password</label><input type="password" id="admin-pw" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()"/></div>
+    <button class="btn btn-gold" style="width:100%;padding:0.8rem;margin-top:0.5rem" onclick="adminLogin()">Sign In →</button>
+    <p style="font-size:0.6rem;color:var(--dim);margin-top:1rem;text-align:center">Default: admin / admin123 (change in main.js)</p>
+  </div>
+</div>
+
+<!-- ════════ SIDEBAR ════════ -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    Unique Luxury
+    <span>Admin Console</span>
+  </div>
+  <nav>
+    <button class="nav-item active" onclick="showPage('dashboard',this)">
+      <span class="icon">📊</span> Dashboard
+    </button>
+    <button class="nav-item" onclick="showPage('products',this)">
+      <span class="icon">👗</span> Products
+    </button>
+    <button class="nav-item" onclick="showPage('orders',this)">
+      <span class="icon">📦</span> Orders
+    </button>
+    <button class="nav-item" onclick="showPage('customers',this)">
+      <span class="icon">👥</span> Customers
+    </button>
+    <button class="nav-item" onclick="showPage('inventory',this)">
+      <span class="icon">📋</span> Inventory
+    </button>
+    <button class="nav-item" onclick="showPage('settings',this)">
+      <span class="icon">⚙️</span> Settings
+    </button>
+  </nav>
+  <div class="sidebar-bottom">
+    <a href="index.html" class="back-btn">← Back to Store</a>
+  </div>
+</aside>
+
+<!-- ════════ MAIN CONTENT ════════ -->
+<main id="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="top-bar">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Overview & quick stats</div>
+      </div>
+      <button class="btn btn-outline" onclick="refreshDashboard()">↻ Refresh</button>
+    </div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="section-header">
+      <div class="section-title">Recent Orders</div>
+    </div>
+    <div class="table-wrap" id="recent-orders-table"></div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="page" id="page-products">
+    <div class="top-bar">
+      <div>
+        <div class="page-title">Products</div>
+        <div class="page-sub">Manage your dress collection</div>
+      </div>
+      <button class="btn btn-gold" onclick="openAddProduct()">+ Add Product</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="product-search" placeholder="Search products..." oninput="renderProductsTable()"/>
+    </div>
+    <div class="table-wrap" id="products-table"></div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="page" id="page-orders">
+    <div class="top-bar">
+      <div>
+        <div class="page-title">Orders</div>
+        <div class="page-sub">Customer order management</div>
+      </div>
+      <div style="display:flex;gap:0.5rem">
+        <select id="order-filter" class="btn btn-outline" onchange="renderOrdersTable()" style="cursor:pointer">
+          <option value="all">All Orders</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="pending">Pending</option>
+          <option value="shipped">Shipped</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap" id="orders-table"></div>
+  </div>
+
+  <!-- CUSTOMERS -->
+  <div class="page" id="page-customers">
+    <div class="top-bar">
+      <div>
+        <div class="page-title">Customers</div>
+        <div class="page-sub">Registered user accounts</div>
+      </div>
+    </div>
+    <div class="table-wrap" id="customers-table"></div>
+  </div>
+
+  <!-- INVENTORY -->
+  <div class="page" id="page-inventory">
+    <div class="top-bar">
+      <div>
+        <div class="page-title">Inventory</div>
+        <div class="page-sub">Stock & availability control</div>
+      </div>
+    </div>
+    <div class="table-wrap" id="inventory-table"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="top-bar">
+      <div>
+        <div class="page-title">Settings</div>
+        <div class="page-sub">Store configuration</div>
+      </div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);padding:1.5rem;max-width:500px">
+      <div class="field"><label>Store Name</label><input type="text" id="s-name" value="Unique Luxury Products"/></div>
+      <div class="field"><label>Stripe Publishable Key</label><input type="text" id="s-stripe" placeholder="pk_test_..."/></div>
+      <div class="field"><label>Firebase API Key</label><input type="text" id="s-firebase" placeholder="AIza..."/></div>
+      <div class="field"><label>Admin Password (change)</label><input type="password" id="s-pw" placeholder="New password..."/></div>
+      <div class="field"><label>Currency Symbol</label>
+        <select id="s-currency">
+          <option value="$">USD ($)</option>
+          <option value="£">GBP (£)</option>
+          <option value="€">EUR (€)</option>
+          <option value="₦">NGN (₦)</option>
+        </select>
+      </div>
+      <div class="field"><label>Free Shipping Threshold</label><input type="number" id="s-shipping" value="200"/></div>
+      <button class="btn btn-gold" onclick="saveSettings()">Save Settings</button>
+      <p style="font-size:0.6rem;color:var(--dim);margin-top:1rem">
+        ⚠ API keys shown here are saved to localStorage (demo). In production, store on your server/.env file only.
+      </p>
+    </div>
+  </div>
+
+</main>
+
+<!-- ════════ MODAL ════════ -->
+<div id="modal-overlay">
+  <div id="modal-box">
+    <button class="modal-close-btn" onclick="closeModal()">✕</button>
+    <div id="modal-title">Modal</div>
+    <div id="modal-content"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<!-- ════════ TOAST ════════ -->
+<div id="admin-toast"></div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
